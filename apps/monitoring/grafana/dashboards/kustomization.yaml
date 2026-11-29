@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+generatorOptions:
+  disableNameSuffixHash: true
+  # The Grafana sidecar loads every ConfigMap with this label.
+  labels:
+    grafana_dashboard: "1"
+
+configMapGenerator:
+  # Revision 46 of https://grafana.com/grafana/dashboards/1860
+  - name: dashboard-node-exporter-full
+    files:
+      - node-exporter-full.json

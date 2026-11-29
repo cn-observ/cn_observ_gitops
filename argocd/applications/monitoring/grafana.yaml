@@ -18,6 +18,9 @@ spec:
     - repoURL: https://github.com/cn-observ/cn_observ_gitops.git
       targetRevision: main
       ref: values
+    - repoURL: https://github.com/cn-observ/cn_observ_gitops.git
+      targetRevision: main
+      path: apps/monitoring/grafana/dashboards
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
