@@ -1,21 +1,26 @@
+{{- $labels := dict "component" "server" "instance" "loadsim-server" }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: loadsim-server
+  labels:
+    {{- include "loadsim.labels" $labels | nindent 4 }}
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 4Gi
+      storage: {{ .Values.server.storage }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: loadsim-server
+  labels:
+    {{- include "loadsim.labels" $labels | nindent 4 }}
 spec:
   selector:
-    app.kubernetes.io/component: server
+    {{- include "loadsim.selectorLabels" $labels | nindent 4 }}
   ports:
     - name: http
       port: 8080
@@ -25,50 +30,42 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: loadsim-server
+  labels:
+    {{- include "loadsim.labels" $labels | nindent 4 }}
 spec:
   replicas: 1
+  # The data volume is ReadWriteOnce, so the old pod must stop before the new one starts.
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/component: server
+      {{- include "loadsim.selectorLabels" $labels | nindent 6 }}
   template:
     metadata:
       labels:
-        app.kubernetes.io/component: server
+        {{- include "loadsim.labels" $labels | nindent 8 }}
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "8080"
-        prometheus.io/path: /metrics
+        {{- include "loadsim.scrapeAnnotations" . | nindent 8 }}
     spec:
       automountServiceAccountToken: false
       securityContext:
-        runAsNonRoot: true
+        {{- include "loadsim.podSecurityContext" . | nindent 8 }}
         fsGroup: 65532
-        seccompProfile:
-          type: RuntimeDefault
       containers:
         - name: server
-          image: ghcr.io/cn-observ/cn_observ_loadsim
+          image: {{ include "loadsim.image" . }}
           args: ["server"]
           env:
             - name: DATA_FILE
               value: /data/records
             - name: DATA_CAPACITY_BYTES
-              value: "3600000000"
+              value: {{ .Values.server.dataCapacityBytes | quote }}
             - name: RECORD_BYTES
-              value: "512"
+              value: {{ .Values.server.recordBytes | quote }}
           ports:
             - name: http
               containerPort: 8080
-          readinessProbe:
-            httpGet:
-              path: /healthz
-              port: http
-          livenessProbe:
-            httpGet:
-              path: /healthz
-              port: http
+          {{- include "loadsim.probes" . | nindent 10 }}
           resources:
             requests:
               cpu: 50m
@@ -76,10 +73,7 @@ spec:
             limits:
               memory: 128Mi
           securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: ["ALL"]
+            {{- include "loadsim.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - name: data
               mountPath: /data

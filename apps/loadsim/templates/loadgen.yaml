@@ -1,0 +1,49 @@
+{{- range .Values.loadgen.instances }}
+{{- $name := printf "loadsim-loadgen-%s" .name }}
+{{- $labels := dict "component" "loadgen" "instance" $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "loadsim.labels" $labels | nindent 4 }}
+spec:
+  replicas: {{ .replicas }}
+  selector:
+    matchLabels:
+      {{- include "loadsim.selectorLabels" $labels | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "loadsim.labels" $labels | nindent 8 }}
+      annotations:
+        {{- include "loadsim.scrapeAnnotations" $ | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "loadsim.podSecurityContext" $ | nindent 8 }}
+      containers:
+        - name: loadgen
+          image: {{ include "loadsim.image" $ }}
+          args: ["loadgen"]
+          env:
+            - name: TARGET_URL
+              value: http://loadsim-server:8080/api/work
+            - name: PEAK_RATE
+              value: {{ .peakRate | quote }}
+            - name: TIMEZONE
+              value: {{ $.Values.loadgen.timezone }}
+          ports:
+            - name: http
+              containerPort: 8080
+          {{- include "loadsim.probes" $ | nindent 10 }}
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            {{- include "loadsim.containerSecurityContext" $ | nindent 12 }}
+{{- end }}

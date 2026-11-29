@@ -1,0 +1,27 @@
+image:
+  repository: ghcr.io/cn-observ/cn_observ_loadsim
+  tag: ed1715fd0021f0fb5761133067932aab3a231ab2
+
+server:
+  storage: 4Gi
+  dataCapacityBytes: "3600000000"
+  recordBytes: "512"
+
+loadgen:
+  timezone: Europe/Zurich
+  instances:
+    - name: a
+      replicas: 1
+      peakRate: 3
+    - name: b
+      replicas: 1
+      peakRate: 4
+    - name: c
+      replicas: 1
+      peakRate: 5
+    - name: d
+      replicas: 1
+      peakRate: 6
+    - name: e
+      replicas: 1
+      peakRate: 7

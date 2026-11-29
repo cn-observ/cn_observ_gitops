@@ -1,0 +1,5 @@
+apiVersion: v2
+name: loadsim
+description: Load simulation server and load generators for cn-observ
+type: application
+version: 0.1.0
