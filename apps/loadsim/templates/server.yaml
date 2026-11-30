@@ -34,9 +34,13 @@ metadata:
     {{- include "loadsim.labels" $labels | nindent 4 }}
 spec:
   replicas: 1
-  # The data volume is ReadWriteOnce, so the old pod must stop before the new one starts.
+  # The new pod starts first and the old one stops once the new one is ready, so updates cause no downtime.
+  # Both pods share the volume for a few seconds. ReadWriteOnce allows that, because local-path keeps both on the same node.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       {{- include "loadsim.selectorLabels" $labels | nindent 6 }}
@@ -69,6 +73,11 @@ spec:
             - name: http
               containerPort: 8080
           {{- include "loadsim.probes" . | nindent 10 }}
+          # Keeps serving until kube-proxy has removed the pod from the service, so no request hits a closed port.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           resources:
             requests:
               cpu: 50m
