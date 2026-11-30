@@ -8,9 +8,7 @@ grafana.ini:
     enabled: false
   auth.anonymous:
     enabled: true
-    org_role: Viewer
-  users:
-    viewers_can_edit: true
+    org_role: Editor
 
 service:
   type: NodePort
@@ -41,6 +39,8 @@ sidecar:
   dashboards:
     enabled: true
     resource: configmap
+    provider:
+      allowUiUpdates: true
 
 rbac:
   namespaced: true
