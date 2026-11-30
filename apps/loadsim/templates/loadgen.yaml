@@ -30,6 +30,8 @@ spec:
           env:
             - name: TARGET_URL
               value: http://loadsim-server:8080/api/work
+            - name: SOURCE
+              value: {{ .name | quote }}
             - name: PEAK_RATE
               value: {{ .peakRate | quote }}
             - name: TIMEZONE

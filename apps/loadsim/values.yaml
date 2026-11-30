@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/cn-observ/cn_observ_loadsim
-  tag: ed1715fd0021f0fb5761133067932aab3a231ab2
+  tag: 73e6de86d11a4dc58fdf700507692b199435fccf
 
 server:
   storage: 4Gi

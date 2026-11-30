@@ -41,6 +41,17 @@ livenessProbe:
     port: http
 {{- end -}}
 
+{{/*
+Names of all loadgen instances, comma separated, for example "a,b,c".
+*/}}
+{{- define "loadsim.sources" -}}
+{{- $names := list }}
+{{- range .Values.loadgen.instances }}
+{{- $names = append $names .name }}
+{{- end }}
+{{- join "," $names }}
+{{- end -}}
+
 {{- define "loadsim.scrapeAnnotations" -}}
 prometheus.io/scrape: "true"
 prometheus.io/port: "8080"
