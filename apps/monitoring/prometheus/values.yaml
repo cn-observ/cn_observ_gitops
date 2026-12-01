@@ -4,6 +4,18 @@ server:
     type: NodePort
     nodePort: 30090
 
+serverFiles:
+  recording_rules.yml:
+    groups:
+      - name: anomaly-detection
+        rules:
+          # Total requests per second of the loadsim server.
+          - record: namespace:loadsim_requests:rate5m
+            expr: sum by (namespace) (rate(loadsim_requests_total[5m]))
+          # Memory in use per container in bytes.
+          - record: namespace_container:container_memory_working_set_bytes:max
+            expr: max by (namespace, container) (container_memory_working_set_bytes{container!=""})
+
 alertmanager:
   enabled: false
 prometheus-pushgateway:
