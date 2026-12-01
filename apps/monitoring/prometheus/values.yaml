@@ -15,6 +15,9 @@ serverFiles:
           # Memory in use per container in bytes.
           - record: namespace_container:container_memory_working_set_bytes:max
             expr: max by (namespace, container) (container_memory_working_set_bytes{container!=""})
+          # Size of the loadsim data file in bytes.
+          - record: namespace:loadsim_data_bytes:max
+            expr: max by (namespace) (loadsim_data_bytes)
 
 alertmanager:
   enabled: false
