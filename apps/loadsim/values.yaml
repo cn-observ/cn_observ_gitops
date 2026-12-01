@@ -5,7 +5,7 @@ image:
 server:
   storage: 4Gi
   dataCapacityBytes: "3600000000"
-  recordBytes: "512"
+  recordBytes: "128"
 
 loadgen:
   timezone: Europe/Zurich
