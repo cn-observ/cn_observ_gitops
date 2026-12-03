@@ -11,7 +11,7 @@ loadgen:
   timezone: Europe/Zurich
   instances:
     - name: a
-      replicas: 1
+      replicas: 2
       peakRate: 3
     - name: b
       replicas: 1
