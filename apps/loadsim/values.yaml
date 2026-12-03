@@ -1,12 +1,11 @@
 image:
   repository: ghcr.io/cn-observ/cn_observ_loadsim
-  tag: 9839f5138fc629032283abf1a18d30ab666b24c9
+  tag: c114f90d32b1198fa4eea295ed94439730fc02b3
 
 server:
   storage: 4Gi
   dataCapacityBytes: "3600000000"
   recordBytes: "128"
-  leakBytesPerRequest: "0"
 
 loadgen:
   timezone: Europe/Zurich

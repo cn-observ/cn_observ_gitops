@@ -66,8 +66,6 @@ spec:
               value: {{ .Values.server.dataCapacityBytes | quote }}
             - name: RECORD_BYTES
               value: {{ .Values.server.recordBytes | quote }}
-            - name: LEAK_BYTES_PER_REQUEST
-              value: {{ .Values.server.leakBytesPerRequest | quote }}
             # Senders counted by name, every other sender counts as unknown.
             - name: SOURCES
               value: {{ include "loadsim.sources" . | quote }}
