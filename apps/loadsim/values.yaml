@@ -23,5 +23,5 @@ loadgen:
       replicas: 1
       peakRate: 6
     - name: e
-      replicas: 3
+      replicas: 1
       peakRate: 7
